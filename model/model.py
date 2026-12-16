@@ -50,4 +50,35 @@ class Model:
         :return: una tupla (cammino, costo), dove cammino è una lista di Gene.
                  Se non si può percorrere alcun arco, ([gene_sorgente], 0).
         """
-        # TODO
+        # Creo un grafo filtrato con i pesi maggiori della soglia data
+        H = nx.Graph()
+        H.add_edges_from((gene1, gene2, corr) for gene1, gene2, corr in self._grafo.edges(data=True) if corr['correlazione'] > soglia)
+
+        self.cammino_massimo = [gene_sorgente]
+        self.peso_massimo = -1
+
+        if gene_sorgente not in H:
+            return self.cammino_massimo, self.peso_massimo
+
+        self.ricorsione(H, [gene_sorgente], 0)
+
+        return self.cammino_massimo, self.peso_massimo
+
+
+
+    def ricorsione(self, H, parziale, peso):
+        # Condizione finale:
+        if peso > self.peso_massimo:
+            self.cammino_massimo = parziale.copy()
+            self.peso_massimo = peso
+
+        ultimo_gene = parziale[-1]
+        for v in H.neighbors(ultimo_gene):
+            if v not in parziale:
+                corr = H[ultimo_gene][v]['correlazione']
+                parziale.append(v)
+                self.ricorsione(H, parziale, peso + corr)
+                parziale.pop()
+
+
+
